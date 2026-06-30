@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mapa Mental Interactivo: Agente Soberano</title>
+    <!-- Fuente estilo dibujo a mano -->
+    <link href="https://fonts.googleapis.com/css2?family=Kalam:wght@400;700&display=swap" rel="stylesheet">
+    
+    <style>
+        body, html {
+            margin: 0;
+            padding: 0;
+            width: 100%;
+            height: 100%;
+            background-color: #fdfdfd;
+            /* Fondo de puntos tipo Excalidraw */
+            background-image: radial-gradient(#d5d5d5 1.5px, transparent 1.5px);
+            background-size: 25px 25px;
+            font-family: 'Kalam', cursive;
+            overflow: hidden; /* Evita scrollbars nativos, markmap maneja el pan/zoom */
+        }
+
+        #header {
+            position: absolute;
+            top: 20px;
+            left: 20px;
+            z-index: 10;
+            background: white;
+            padding: 10px 20px;
+            border: 2px solid #333;
+            border-radius: 255px 15px 225px 15px/15px 225px 15px 255px;
+            box-shadow: 4px 4px 0px rgba(0,0,0,0.1);
+        }
+
+        #header h1 {
+            margin: 0;
+            font-size: 1.5rem;
+            color: #1a1a1a;
+        }
+
+        #header p {
+            margin: 5px 0 0 0;
+            font-size: 0.9rem;
+            color: #666;
+        }
+
+        /* Contenedor del SVG de Markmap */
+        .markmap-container {
+            width: 100vw;
+            height: 100vh;
+            cursor: grab;
+        }
+
+        .markmap-container:active {
+            cursor: grabbing;
+        }
+
+        svg#mindmap {
+            width: 100%;
+            height: 100%;
+        }
+
+        /* Sobreescribir estilos nativos de Markmap para que parezca dibujado */
+        .markmap-node text {
+            font-family: 'Kalam', cursive !important;
+            font-size: 18px !important;
+            fill: #1a1a1a !important;
+        }
+        
+        .markmap-node circle {
+            stroke-width: 2px !important;
+        }
+
+        .markmap-link {
+            stroke-width: 2.5px !important;
+        }
+    </style>
+
+    <!-- Librerías de Markmap -->
+    <script src="https://cdn.jsdelivr.net/npm/d3@7"></script>
+    <script src="https://cdn.jsdelivr.net/npm/markmap-lib"></script>
+    <script src="https://cdn.jsdelivr.net/npm/markmap-view"></script>
+</head>
+<body>
+
+    <div id="header">
+        <h1>🧠 Agente IA Soberano</h1>
+        <p>Arrastra, haz zoom o clic en los nodos</p>
+    </div>
+
+    <div class="markmap-container">
+        <svg id="mindmap"></svg>
+    </div>
+
+    <script>
+        // La estructura del mapa mental en formato Markdown
+        const markdownContent = `
+# 🤖 Agente de IA Soberano
+## 1. Modelo 🧠
+- **Locales:** Privacidad (Nemotron, Llama)
+- **Externos:** Pago / Suscripción (Opus, GPT, Haiku)
+- **Enrutamiento:** Ej. OpenRouter (cambia según complejidad)
+## 2. Mundo Externo 🌍
+- **Herramientas:** Email, PPT, Web
+- **Protocolos:** APIs, MCP (Model Context Protocol)
+## 3. Arnés (Harness) ⚙️
+- **Tipos:** Interactivo vs Autónomo
+- **Motor:** Planificar, Ejecutar, Gestionar Contexto
+- ⚠️ **Regla de Oro:** ¡Nunca atarse al 100% al arnés!
+## 4. Contexto 📖
+- **Global:** Reglas Base (ej. fichero Nexus.md)
+- **Proyecto:** La carpeta activa de trabajo
+- **Sesión:** Tus prompts y peticiones actuales
+## 5. Memoria 💾
+- **Corto Plazo:** Logs de la sesión actual
+- **Largo Plazo (RAG):** Vectorial / Grafos
+- **Cerebro Digital Indexado:** - Visión y Objetivos
+  - Captura y Recursos
+  - Diario y Tiempo
+  - Conocimiento (Memoria)
+  - Sabiduría (Modelos)
+  - Activos
+  - Proyectos
+## 6. Skills (Habilidades) 🛠️
+- **Tipos:** Públicas, Privadas, Comunitarias
+- **Clasificación:** Por Función Cognitiva
+- ⚠️ **Clave:** Son neutras, solo cobran sentido al cruzarse con tu memoria.
+        `;
+
+        // Inicializar Markmap
+        const { Transformer } = window.markmap;
+        const transformer = new Transformer();
+        const { root } = transformer.transform(markdownContent);
+        
+        // Paleta de colores estilo rotulador para las ramas
+        const markerColors = ['#FF6B6B', '#4ECDC4', '#45B7D1', '#FDCB6E', '#6C5CE7', '#FF8ED4'];
+        let colorIndex = 0;
+
+        const mm = window.markmap.Markmap.create('#mindmap', {
+            duration: 400, // Velocidad de la animación
+            maxWidth: 300, // Ancho máximo del texto antes de saltar de línea
+            paddingX: 80,  // Espacio horizontal entre nodos
+            autoFit: true,
+            color: (node) => {
+                // Asignar colores a las ramas principales
+                if (node.depth === 1) {
+                    return markerColors[colorIndex++ % markerColors.length];
+                }
+                // Los sub-nodos heredan un tono más oscuro
+                return '#4a4a4a'; 
+            }
+        }, root);
+
+        // Reajustar el lienzo una vez que la fuente web se ha cargado
+        document.fonts.ready.then(() => {
+            mm.fit();
+        });
+    </script>
+</body>
+</html>

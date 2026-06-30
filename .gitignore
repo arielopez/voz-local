@@ -1,0 +1,30 @@
+# Entornos virtuales (re-creables con pip install)
+venv/
+venv-kokoro/
+proj-openwake/venv/
+
+# Cachés de Python
+__pycache__/
+*.pyc
+*.pyo
+
+# Modelos pesados re-descargables (ver README / nota del cerebro para las URLs)
+# Piper
+voces/es_*.onnx
+# Kokoro
+voces/kokoro/*.onnx
+voces/kokoro/*.bin
+
+# Audio temporal de pruebas
+*.tmp.wav
+
+# Logs (viven en /tmp, por si acaso)
+*.log
+
+# NO ignorados a propósito (custom, pequeños, irreemplazables):
+#   voces/Hermes.onnx + .data  -> modelo wake-word entrenado a mano
+#   voces/clips_hermes/        -> clips de entrenamiento
+#   voces/*.onnx.json          -> configs de voz (diminutos)
+
+# Config local de Claude Code (por-máquina, no compartir)
+.claude/settings.local.json
